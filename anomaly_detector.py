@@ -17,11 +17,13 @@ import numpy as np
 from sklearn.ensemble import IsolationForest
 
 # ── Config ───────────────────────────────────────────────────────────────────
-from pipeline_paths import ENGINE_FOLDER
+from pipeline_paths import ENGINE_FOLDER, RUNTIME_FOLDER
 from snapshot_io import atomic_json
 CAVE_DIR     = ENGINE_FOLDER
 ASSETS_FILE  = os.path.join(CAVE_DIR, "assets.json")
-HISTORY_FILE = os.path.join(CAVE_DIR, "anomaly_history.json")
+# History must survive container restarts — write to the bind-mounted shared
+# folder (RUNTIME_FOLDER) so it persists on the host between runs.
+HISTORY_FILE = os.path.join(RUNTIME_FOLDER, "anomaly_history.json")
 OUTPUT_FILE  = os.path.join(CAVE_DIR, "anomaly_results.json")
 
 WINDOW_SIZE = 30   # cycles of history kept per device (~5 min at 10s/cycle)
@@ -62,8 +64,7 @@ def load_state():
 
 
 def save_state(state):
-    with open(HISTORY_FILE, "w") as f:
-        json.dump(state, f)
+    atomic_json(HISTORY_FILE, state)
 
 
 def feature_vector(asset):
