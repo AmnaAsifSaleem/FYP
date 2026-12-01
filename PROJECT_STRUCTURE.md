@@ -133,6 +133,21 @@ host PostgreSQL → Flask dashboard.
 
 ---
 
+## Duplicate file clarification
+
+These files appear in multiple locations — here is the canonical version for each:
+
+| File | Canonical location | Ignore |
+|------|--------------------|--------|
+| `risk_scorer_v2.py` | `shared folder/risk_scorer_v2.py` (host-side scorer, reads from `model/`) | `CVE_Pipeline/risk_scorer_v2.py` (older copy) |
+| `risk_scorer.py` | — superseded entirely | `CVE_Pipeline/risk_scorer.py` |
+| `check_database*.py` / `check_db.py` | `check_database_fixed.py` (latest fix) | `check_database.py`, `check_db.py` |
+| `New Text Document.txt` | — delete, it is a stray copy of `data_processor.py` | — |
+
+Model `.pkl` files are **not in git** (gitignored). See README "Model files" section for how to regenerate or copy them.
+
+---
+
 ## Known gaps vs. project document
 - **Remediation advisor**: on-demand generation with local CVE context, safety checks, and server-enforced analyst decisions.
 - **Attack-path analysis**: integrated potential-path simulation with explicit configured topology assumptions.

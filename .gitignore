@@ -38,6 +38,7 @@ docker/shared/
 # ── Secrets ──
 .env
 *.env
+!.env.example
 
 # ── Python / editor / OS ──
 __pycache__/

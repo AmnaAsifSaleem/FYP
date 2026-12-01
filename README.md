@@ -16,6 +16,35 @@ The engine captures simulated traffic, records observed endpoints, retrieves can
 - Remediation requires confirmed CVE applicability, an external Groq key, retrieved local CVE context, deterministic safety checks, and human review. The server rejects blocked approvals and rechecks current evidence. Recommendations do not configure devices.
 - Testbed services use simplified fixed protocol replies. Port 443 currently serves a plaintext HTTP simulation and is not evidence of TLS. Paths assume configured bidirectional reachability and do not prove exploitability.
 
+## Model files (not in git)
+
+The six trained `.pkl` artifacts in `model/` are excluded from version control (too large, regenerable). Without them the CVE discovery and risk scoring steps will not run.
+
+To regenerate from scratch:
+
+```powershell
+# 1. Download NVD data into NVD_Data/ and EPSS scores into Datasets/
+# 2. Clean and process
+python Data_Processing/data_processor.py
+# 3. Train — produces the 6 .pkl files in model/
+python Model_Training/model_trainer.py
+```
+
+Alternatively, copy the pre-built `.pkl` files from the VM shared folder or a team member's machine into `model/`.
+
+The policy classifier lives separately in `Policy_Compliance/models/` and is also gitignored. Retrain with `python Policy_Compliance/policy_model_trainer.py`.
+
+## Environment variables
+
+Copy `.env.example` to `.env` and fill in your values:
+
+```powershell
+copy .env.example .env
+# then edit .env with your PostgreSQL password and optional Groq key
+```
+
+Required at minimum: `CAVE_OT_DB_PASSWORD`. All other variables have sensible defaults for a local setup. See `.env.example` for the full list.
+
 ## Run on the Windows host
 
 Requires Python 3.11+, local PostgreSQL, and a working Linux container engine. This checkout selects the already-installed Docker Engine in WSL Ubuntu through `docker/backend.json`; Docker Desktop data is preserved. Set backend to `native` to return to Docker Desktop once its Windows socket issue is repaired. The WSL backend maintains a hidden project-owned session while monitoring runs, preventing WSL idle shutdown; `python docker_backend.py compose down` releases it.
